@@ -50,48 +50,88 @@ const seoAnalysisSchema = {
     required: ["overallScore", "categories", "keywords", "issues"],
 };
 
-export async function analyzeSeoData(scrapedData) {
+type ScrapedData = {
+    loadTime: number;
+    statusCode: number;
+    url: string;
+    metaData: {
+        title: string;
+        description: string;
+        canonical: string;
+        robots: string;
+        ogTitle: string;
+        ogDescription: string;
+        ogImage: string;
+        twitterCard: string;
+        viewport: string;
+        charset: string;
+    };
+    headings: {
+        h1: number;
+        h2: number;
+        h3: number;
+        h4: number;
+        h5: number;
+        h6: number;
+        h1Texts: string[];
+    };
+    links: {
+        internal: number;
+        external: number;
+        total: number;
+    };
+    images: {
+        total: number;
+        missingAlt: number;
+        withAlt: number;
+    };
+    wordCount: number;
+    pageSize: number;
+    bodyText: string;
+} | undefined
+
+export async function analyzeSeoData(scrapedData: ScrapedData) {
     try {
         const prompt = `You are an expert SEO analyst. Analyze the following website data and provide a comprehensive SEO audit.
 
-        Website URL: ${scrapedData.url}
-        Load Time: ${scrapedData.loadTime}ms
-        Status Code: ${scrapedData.statusCode}
-        Page Size: ${Math.round(scrapedData.pageSize / 1024)}KB
-        Word Count: ${scrapedData.wordCount}
+        Website URL: ${scrapedData?.url}
+        Load Time: ${scrapedData?.loadTime}ms
+        Status Code: ${scrapedData?.statusCode}
+        Page Size: ${Math.round(scrapedData?.pageSize! / 1024)}KB
+        Word Count: ${scrapedData?.wordCount}
 
         META DATA:
-        - Title: "${scrapedData.metaData.title}" (${scrapedData.metaData.title.length} chars)
-        - Description: "${scrapedData.metaData.description}" (${scrapedData.metaData.description.length} chars)
-        - Canonical: "${scrapedData.metaData.canonical}"
-        - Robots: "${scrapedData.metaData.robots}"
-        - OG Title: "${scrapedData.metaData.ogTitle}"
-        - OG Description: "${scrapedData.metaData.ogDescription}"
-        - OG Image: "${scrapedData.metaData.ogImage}"
-        - Twitter Card: "${scrapedData.metaData.twitterCard}"
-        - Viewport: "${scrapedData.metaData.viewport}"
-        - Charset: "${scrapedData.metaData.charset}"
+        - Title: "${scrapedData?.metaData.title}" (${scrapedData?.metaData.title.length} chars)
+        - Description: "${scrapedData?.metaData.description}" (${scrapedData?.metaData.description.length} chars)
+        - Canonical: "${scrapedData?.metaData.canonical}"
+        - Robots: "${scrapedData?.metaData.robots}"
+        - OG Title: "${scrapedData?.metaData.ogTitle}"
+        - OG Description: "${scrapedData?.metaData.ogDescription}"
+        - OG Image: "${scrapedData?.metaData.ogImage}"
+        - Twitter Card: "${scrapedData?.metaData.twitterCard}"
+        - Viewport: "${scrapedData?.metaData.viewport}"
+        - Charset: "${scrapedData?.metaData.charset}"
 
         HEADINGS:
-        - H1: ${scrapedData.headings.h1} (texts: ${JSON.stringify(scrapedData.headings.h1Texts)})
-        - H2: ${scrapedData.headings.h2}
-        - H3: ${scrapedData.headings.h3}
-        - H4: ${scrapedData.headings.h4}
-        - H5: ${scrapedData.headings.h5}
-        - H6: ${scrapedData.headings.h6}
+        - H1: ${scrapedData?.headings.h1} (texts: ${JSON.stringify(scrapedData?.headings.h1Texts)})
+        - H2: ${scrapedData?.headings.h2}
+        - H3: ${scrapedData?.headings.h3}
+        - H4: ${scrapedData?.headings.h4}
+        - H5: ${scrapedData?.headings.h5}
+        - H6: ${scrapedData?.headings.h6}
 
         LINKS:
-        - Internal: ${scrapedData.links.internal}
-        - External: ${scrapedData.links.external}
-        - Total: ${scrapedData.links.total}
+        - Internal: ${scrapedData?.links.internal}
+        - External: ${scrapedData?.links.external}
+        - Total: ${scrapedData?.links.total}
 
         IMAGES:
-        - Total: ${scrapedData.images.total}
-        - Missing Alt Text: ${scrapedData.images.missingAlt}
-        - With Alt Text: ${scrapedData.images.withAlt}
+        - Total: ${scrapedData?.images.total}
+        - Missing Alt Text: ${scrapedData?.images.missingAlt}
+        - With Alt Text: ${scrapedData?.images.withAlt}
 
         PAGE CONTENT (first 3000 chars):
-        ${scrapedData.bodyText}
+        ${scrapedData?.bodyText}
 
         Scoring guidelines:
         - Title: 50-60 chars optimal, must exist
@@ -119,11 +159,11 @@ export async function analyzeSeoData(scrapedData) {
             },
         });
 
-        const analysis = JSON.parse(response.text);
+        const analysis = JSON.parse(response?.text as string);
 
         return { success: true, data: analysis };
     } catch (error) {
-        console.error("Gemini analysis error:", error.message);
-        return { success: false, error: error.message };
+        console.error("Gemini analysis error:", error);
+        return { success: false, error: error };
     }
 }

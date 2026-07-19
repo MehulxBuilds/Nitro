@@ -1,18 +1,24 @@
-import { chromium } from "playwright-core";
+import { chromium, type Browser } from "playwright-core";
 import Browserbase from "@browserbasehq/sdk";
 
 const bb = new Browserbase({
     apiKey: process.env.BROWSERBASE_API_KEY,
 });
 
+export interface SearchResult { url: string; domain: string; title: string; snippet: string; position: number; }
+export type RankTrackerResult =
+    | { success: true; data: { keyword: string; targetDomain: string; position: number | null; page: number | null; title: string; snippet: string; competitors: SearchResult[]; totalResultsScanned: number } }
+    | { success: false; error: unknown };
+
 // Search Google for a keyword and extract ranking results for a target domain.
-export async function rankTracker({keyword, targetDomain}: {keyword: string, targetDomain: string}) {
-    let browser;
+export async function rankTracker({keyword, targetDomain}: {keyword: string, targetDomain: string}): Promise<RankTrackerResult> {
+    let browser: Browser | undefined;
     try {
         // 1. Initialize Browserbase Session & Connect Playwright
         const session = await bb.sessions.create({ browserSettings: { blockAds: true } });
         browser = await chromium.connectOverCDP(session.connectUrl);
-        const page = browser.contexts()[0].pages()[0];
+        const context = browser.contexts()[0];
+        const page = context.pages()[0] ?? await context.newPage();
         page.setDefaultNavigationTimeout(45000);
 
         // 2. Initial Google Visit & Consent Handling
@@ -25,8 +31,8 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
             }
         } catch {}
 
-        let found = null,
-            allResults = [];
+        let found: (SearchResult & { page: number }) | null = null;
+        const allResults: SearchResult[] = [];
 
         const cleanTarget = targetDomain.replace("www.", "").toLowerCase();
 
@@ -35,23 +41,23 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
             await page.goto(`https://www.google.com/search?q=${encodeURIComponent(keyword)}&start=${gPage * 10}&num=10&hl=en&gl=us`, { waitUntil: "networkidle" });
 
             // 4. Page Extraction: Retry up to 3 times if results are missing
-            let pageResults = [];
+            let pageResults: Omit<SearchResult, "position">[] = [];
             for (let retry = 0; retry < 3; retry++) {
                 try {
                     await page.waitForSelector("h3", { timeout: 8000 });
                     await page.waitForTimeout(1500);
                     pageResults = await page.evaluate(() =>
-                        Array.from(document.querySelectorAll("h3"))
+                        Array.from(document.querySelectorAll<HTMLHeadingElement>("h3"))
                             .map((h3) => {
-                                let a = h3.closest("a");
+                                let a = h3.closest<HTMLAnchorElement>("a");
                                 if (!a) {
-                                    let p = h3.parentElement;
+                                    let p: HTMLElement | null = h3.parentElement;
                                     for (let j = 0; j < 5 && p; j++, p = p.parentElement) {
-                                        if (p.tagName === "A") {
+                                        if (p instanceof HTMLAnchorElement) {
                                             a = p;
                                             break;
                                         }
-                                        const sub = p.querySelector("a[href]");
+                                        const sub = p.querySelector<HTMLAnchorElement>("a[href]");
                                         if (sub && sub.contains(h3)) {
                                             a = sub;
                                             break;
@@ -60,8 +66,8 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
                                 }
                                 if (!a || !a.href.startsWith("http") || a.href.includes("google.")) return null;
                                 let s = "";
-                                let c = a.parentElement;
-                                for (let j = 0; j < 6 && j++; c = c.parentElement) {
+                                let c: HTMLElement | null = a.parentElement;
+                                for (let j = 0; j < 6 && c; j++, c = c.parentElement) {
                                     const txt = c.innerText || "";
                                     if (txt.length > h3.innerText.length + 50) {
                                         s = (txt.split("\n").find((l) => l.length > 30 && !l.includes(h3.innerText.substring(0, 20))) || "").trim().substring(0, 300);
@@ -70,7 +76,7 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
                                 }
                                 return { url: a.href, domain: new URL(a.href).hostname.replace("www.", ""), title: h3.innerText.trim(), snippet: s };
                             })
-                            .filter(Boolean)
+                            .filter((result): result is Omit<SearchResult, "position"> => result !== null)
                     );
                     if (pageResults.length > 0) break;
                     await page.reload({ waitUntil: "networkidle" });
@@ -83,10 +89,10 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
 
             // 5. Result Synthesis: Update global results and check for target match
             for (const r of pageResults) {
-                r.position = allResults.length + 1;
-                allResults.push(r);
+                const rankedResult: SearchResult = { ...r, position: allResults.length + 1 };
+                allResults.push(rankedResult);
                 if (!found && (r.domain.toLowerCase().includes(cleanTarget) || cleanTarget.includes(r.domain.toLowerCase()))) {
-                    found = { ...r, page: gPage + 1 };
+                    found = { ...rankedResult, page: gPage + 1 };
                 }
             }
             if (found) break;
@@ -94,7 +100,6 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
         }
 
         // 6. Finalization: Close browser and extract competitors
-        await browser.close();
         const competitors = allResults.filter((r) => !r.domain.toLowerCase().includes(cleanTarget) && !cleanTarget.includes(r.domain.toLowerCase())).slice(0, 10);
 
         return {
@@ -112,7 +117,8 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
         };
     } catch (error) {
         console.error("Rank check error:", error);
-        if (browser) await browser.close().catch(() => {});
         return { success: false, error: error };
+    } finally {
+        await browser?.close().catch(() => {});
     }
 }

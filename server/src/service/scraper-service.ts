@@ -5,7 +5,7 @@ const bb = new Browserbase({
     apiKey: process.env.BROWSERBASE_API_KEY,
 });
 
-export async function scrapeUrl(url) {
+export async function scrapeUrl(url: string) {
     let browser;
     try {
         const session = await bb.sessions.create({ browserSettings: { blockAds: true } });
@@ -19,9 +19,9 @@ export async function scrapeUrl(url) {
         try {
             response = await page.goto(url, { waitUntil: "domcontentloaded" });
         } catch (navError) {
-            await browser.close().catch(() => {});
+            await browser.close().catch(() => { });
             browser = null;
-            return { success: false, error: navError.message };
+            return { success: false, error: navError };
         }
 
         const loadTime = Date.now() - startTime;
@@ -29,14 +29,14 @@ export async function scrapeUrl(url) {
 
         // Extract all SEO-relevant data from the rendered page
         const scrapedData = await page.evaluate(() => {
-            const getMeta = (name) => {
+            const getMeta = (name: string) => {
                 const el = document.querySelector(`meta[name="${name}"]`) || document.querySelector(`meta[property="${name}"]`);
                 return el ? el.getAttribute("content") || "" : "";
             };
 
             const title = document.title || "";
             const description = getMeta("description");
-            const canonical = document.querySelector('link[rel="canonical"]')?.href || "";
+            const canonical = (document.querySelector('link[rel="canonical"]') as HTMLLinkElement)?.href || "";
             const robots = getMeta("robots");
             const ogTitle = getMeta("og:title");
             const ogDescription = getMeta("og:description");
@@ -64,12 +64,12 @@ export async function scrapeUrl(url) {
             let externalLinks = 0;
             allLinks.forEach((link) => {
                 try {
-                    const href = link.href;
+                    const href = (link as HTMLAnchorElement).href;
                     if (href.startsWith("mailto:") || href.startsWith("tel:")) return;
                     const linkUrl = new URL(href);
                     if (linkUrl.hostname === currentHost) internalLinks++;
                     else externalLinks++;
-                } catch {}
+                } catch { }
             });
             const allImages = Array.from(document.querySelectorAll("img"));
             const missingAlt = allImages.filter((img) => !img.alt || img.alt.trim() === "").length;
@@ -98,12 +98,12 @@ export async function scrapeUrl(url) {
             data: { ...scrapedData, loadTime, statusCode, url },
         };
     } catch (error) {
-        console.error("[SCRAPER] Playwright session failed:", error.message);
+        console.error("[SCRAPER] Playwright session failed:", error);
         if (browser) {
             try {
                 await browser.close();
             } catch (error) {
-                console.error("[SCRAPER] Browser close failed:", error.message);
+                console.error("[SCRAPER] Browser close failed:", error);
             }
         }
     }

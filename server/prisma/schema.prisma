@@ -18,6 +18,19 @@ enum KeywordStatus {
   FAILED
 }
 
+enum IssueSeverity {
+  CRITICAL
+  WARNING
+  INFO
+}
+
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id       String @id @default(uuid())
   name     String
@@ -30,9 +43,10 @@ model User {
   lastAnalysisDate DateTime?
 
   keywordTrackings KeywordTracking[]
+  analyses  Analysis[]
 
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
 model KeywordTracking {
@@ -89,3 +103,90 @@ model Competitor {
   snippet  String @default("")
 }
 
+model Issue {
+  id String @id @default(cuid())
+
+  analysisId String
+  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  severity       IssueSeverity
+  category       String
+  message        String
+  recommendation String
+}
+
+model Analysis {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  url String
+
+  overallScore Int @default(0)
+
+  seoScore           Int @default(0)
+  performanceScore   Int @default(0)
+  accessibilityScore Int @default(0)
+  bestPracticesScore Int @default(0)
+
+  title         String @default("")
+  description   String @default("")
+  canonical     String @default("")
+  robots        String @default("")
+  ogTitle       String @default("")
+  ogDescription String @default("")
+  ogImage       String @default("")
+  twitterCard   String @default("")
+  viewport      String @default("")
+  charset       String @default("")
+
+  h1 Int @default(0)
+  h2 Int @default(0)
+  h3 Int @default(0)
+  h4 Int @default(0)
+  h5 Int @default(0)
+  h6 Int @default(0)
+
+  internalLinks Int @default(0)
+  externalLinks Int @default(0)
+  brokenLinks   Int @default(0)
+  totalLinks    Int @default(0)
+
+  totalImages Int @default(0)
+  missingAlt  Int @default(0)
+  withAlt     Int @default(0)
+
+  loadTime  Float @default(0)
+  pageSize  Int   @default(0)
+  wordCount Int   @default(0)
+
+  status AnalysisStatus @default(PENDING)
+
+  h1Texts  Heading[]
+  keywords Keyword[]
+  issues   Issue[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Keyword {
+  id String @id @default(cuid())
+
+  analysisId String
+  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  word    String
+  count   Int
+  density Float
+}
+
+model Heading {
+  id String @id @default(cuid())
+
+  analysisId String
+  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  text String
+}

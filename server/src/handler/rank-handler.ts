@@ -112,7 +112,13 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
   .get('/:id', async ({ userId, status, params }) => {
     try {
       const tracking = await client.keywordTracking.findFirst({
-        where: { id: params.id, userId: userId as string }
+        where: { id: params.id, userId: userId as string },
+        orderBy: {
+          createdAt: "desc"
+        },
+        include: {
+          rankHistory: false
+        }
       });
       if (!tracking) return status(404, { success: false, message: "Keyword tracking not found" });
       return status(200, { success: true, tracking });
@@ -132,7 +138,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
       });
       if (!tracking) return status(404, { success: false, message: "Keyword tracking not found" });
 
-      const update = client.keywordTracking.update({
+      await client.keywordTracking.update({
         where: {
           id: params.id, userId: userId as string
         },
@@ -141,7 +147,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         }
       })
 
-      return status(200, { success: true, message: "Rank check started" });
+      status(200, { success: true, message: "Rank check started" });
       keywordTracking(tracking);
     } catch (error) {
       console.error("Refresh keyword error:", error);

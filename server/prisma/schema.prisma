@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum KeywordStatus {
+  PENDING
+  CHECKING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+
+  plan Plan @default(FREE)
+
+  analysisCount    Int       @default(0)
+  lastAnalysisDate DateTime?
+
+  keywordTrackings KeywordTracking[]
+
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model KeywordTracking {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  keyword String
+  url     String
+  domain  String
+
+  currentPosition Int?
+  currentPage     Int?
+  bestPosition    Int?
+  positionChange  Int  @default(0)
+
+  rankHistory RankEntry[]
+  competitors Competitor[]
+
+  active      Boolean       @default(true)
+  lastChecked DateTime?
+  status      KeywordStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, keyword, domain])
+}
+
+model RankEntry {
+  id String @id @default(uuid())
+
+  keywordTrackingId String
+  keywordTracking   KeywordTracking @relation(fields: [keywordTrackingId], references: [id], onDelete: Cascade)
+
+  date     DateTime
+  position Int?
+  page     Int?
+  title    String   @default("")
+  snippet  String   @default("")
+}
+
+model Competitor {
+  id String @id @default(uuid())
+
+  keywordTrackingId String
+  keywordTracking   KeywordTracking @relation(fields: [keywordTrackingId], references: [id], onDelete: Cascade)
+
+  position Int
+  url      String
+  domain   String
+  title    String @default("")
+  snippet  String @default("")
+}
+

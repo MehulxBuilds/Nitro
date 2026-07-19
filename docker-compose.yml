@@ -1,5 +1,4 @@
 name: nitro_build
-
 services:
   postgres:
     image: postgres:16

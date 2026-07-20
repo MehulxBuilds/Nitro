@@ -1,7 +1,7 @@
 import { AnalysePayload, DeleteAnalysePayload, GetAnalysePayload, ListAnalysePayload } from "@/types/analyse";
 import { api } from "../api";
 
-export const GetAnalyseApi = async (payload: GetAnalysePayload) => {
+export const getAnalyseApi = async (payload: GetAnalysePayload) => {
     const { data, error } = await api.v1.analysis({ id: payload.id }).get();
 
     if (error) {
@@ -11,7 +11,7 @@ export const GetAnalyseApi = async (payload: GetAnalysePayload) => {
     return data;
 };
 
-export const DeleteAnalyseApi = async (payload: DeleteAnalysePayload) => {
+export const deleteAnalyseApi = async (payload: DeleteAnalysePayload) => {
     const { data, error } = await api.v1.analysis({ id: payload.id }).get();
 
     if (error) {
@@ -21,7 +21,7 @@ export const DeleteAnalyseApi = async (payload: DeleteAnalysePayload) => {
     return data;
 };
 
-export const ListAnalyseApi = async (payload: ListAnalysePayload) => {
+export const listAnalyseApi = async (payload: ListAnalysePayload) => {
     const { data, error } = await api.v1.analysis.list.get({
         query: {
             limit: payload.limit,
@@ -36,7 +36,7 @@ export const ListAnalyseApi = async (payload: ListAnalysePayload) => {
     return data;
 };
 
-export const AnalyseApi = async (payload: AnalysePayload) => {
+export const analyseApi = async (payload: AnalysePayload) => {
     const { data, error } = await api.v1.analysis.analyze.post({
         url: payload.url
     });

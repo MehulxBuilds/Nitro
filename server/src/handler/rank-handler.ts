@@ -36,15 +36,15 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
     };
   })
   .post('/add',
-    async ({ body, userId }) => {
+    async ({ body, userId, status }) => {
       try {
         const { keyword, url } = body;
 
         if (!keyword || !url)
-          return {
+          return status(400, {
             success: false,
             message: "Keyword and URL are required",
-          };
+          });
 
         // Extract domain from URL
         let domain;
@@ -67,10 +67,10 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         });
 
         if (existing) {
-          return {
+          return status(400, {
             success: false,
             message: "Already tracking this keyword for this domain"
-          }
+          });
         };
 
         const tracking = await client.keywordTracking.create({
@@ -83,20 +83,61 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
           }
         });
 
-        return {
+        return status(200, {
           success: true,
           message: "Keyword tracking started",
           tracking: tracking
-        };
+        });
       } catch (error) {
         console.error("Add keyword error:", error);
-        return { success: false, message: "Server error" };
+        return status(500, { success: false, message: "Server error" });
       }
     }, {
     body: t.Object({
       keyword: t.String(),
       url: t.String(),
     }),
+    response: {
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String(),
+        tracking: t.Object({
+          id: t.String(),
+          userId: t.String(),
+          keyword: t.String(),
+          url: t.String(),
+          domain: t.String(),
+
+          currentPosition: t.Nullable(t.Number()),
+          currentPage: t.Nullable(t.Number()),
+          bestPosition: t.Nullable(t.Number()),
+
+          positionChange: t.Number(),
+          active: t.Boolean(),
+
+          lastChecked: t.Nullable(t.Date()),
+
+          status: t.Union([
+            t.Literal("PENDING"),
+            t.Literal("CHECKING"),
+            t.Literal("COMPLETED"),
+            t.Literal("FAILED"),
+          ]),
+
+          createdAt: t.Date(),
+          updatedAt: t.Date(),
+        })
+      }),
+      400: t.Object({
+        success: t.Literal(false),
+        message: t.String(),
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String(),
+      }),
+
+    }
   })
   .get('/list', async ({ userId, status }) => {
     try {
@@ -145,7 +186,12 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
             positionChange: t.Nullable(t.Number()),
             active: t.Boolean(),
             lastChecked: t.Nullable(t.Date()),
-            status: t.String(), // or t.Union([...]) if it's an enum
+            status: t.Union([
+              t.Literal("PENDING"),
+              t.Literal("CHECKING"),
+              t.Literal("COMPLETED"),
+              t.Literal("FAILED"),
+            ]),
             competitors: t.Array(
               t.Object({
                 position: t.Number(),
@@ -176,7 +222,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         }
       });
       if (!tracking) return status(404, { success: false, message: "Keyword tracking not found" });
-      return status(200, { success: true, tracking });
+      return status(200, { success: true, tracking, message: "Keyword Tracking Found!" });
     } catch (error) {
       console.error("Get keyword error:", error);
       return status(500, { success: false, message: "Server error" });
@@ -184,7 +230,47 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
   }, {
     params: t.Object({
       id: t.String()
-    })
+    }),
+    response: {
+      404: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String(),
+        tracking: t.Object({
+          id: t.String(),
+          userId: t.String(),
+          keyword: t.String(),
+          url: t.String(),
+          domain: t.String(),
+
+          currentPosition: t.Nullable(t.Number()),
+          currentPage: t.Nullable(t.Number()),
+          bestPosition: t.Nullable(t.Number()),
+
+          positionChange: t.Number(),
+          active: t.Boolean(),
+
+          lastChecked: t.Nullable(t.Date()),
+
+          createdAt: t.Date(),
+          updatedAt: t.Date(),
+
+          status: t.Union([
+            t.Literal("PENDING"),
+            t.Literal("CHECKING"),
+            t.Literal("COMPLETED"),
+            t.Literal("FAILED"),
+          ]),
+        })
+      })
+    }
   })
   .post('/:id/refresh', async ({ userId, status, params }) => {
     try {
@@ -202,11 +288,27 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         }
       })
 
-      status(200, { success: true, message: "Rank check started" });
+      const response = status(200, { success: true, message: "Rank check started" });
       keywordTracking(tracking);
+      return response;
     } catch (error) {
       console.error("Refresh keyword error:", error);
       return status(500, { success: false, message: "Server error" });
+    }
+  }, {
+    response: {
+      404: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String()
+      })
     }
   })
   .put('/:id/toggle', async ({ userId, status, params }) => {
@@ -225,10 +327,51 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         }
       })
 
-      return status(200, { success: true, tracking });
+      return status(200, { success: true, tracking, message: "Toggle Success" });
     } catch (error) {
       console.error("Toggle tracking error:", error);
       return status(500, { success: false, message: "Server error" });
+    }
+  }, {
+    response: {
+      404: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String(),
+        tracking: t.Object({
+          id: t.String(),
+          userId: t.String(),
+          keyword: t.String(),
+          url: t.String(),
+          domain: t.String(),
+
+          currentPosition: t.Nullable(t.Number()),
+          currentPage: t.Nullable(t.Number()),
+          bestPosition: t.Nullable(t.Number()),
+
+          positionChange: t.Number(),
+          active: t.Boolean(),
+
+          lastChecked: t.Nullable(t.Date()),
+
+          createdAt: t.Date(),
+          updatedAt: t.Date(),
+
+          status: t.Union([
+            t.Literal("PENDING"),
+            t.Literal("CHECKING"),
+            t.Literal("COMPLETED"),
+            t.Literal("FAILED"),
+          ]),
+        })
+      })
     }
   })
   .delete('/:id', async ({ userId, status, params }) => {
@@ -243,4 +386,19 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
       console.error("Delete keyword error:", error);
       return status(500, { success: false, message: "Server error" });
     }
-  })
+  }, {
+    response: {
+      404: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      }),
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String()
+      })
+    }
+  });

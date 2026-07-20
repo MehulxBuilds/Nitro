@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sidebar"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { PlusSignCircleIcon, Mail01Icon } from "@hugeicons/core-free-icons"
+import { usePathname, useRouter } from "next/navigation"
 
 export function NavMain({
   items,
@@ -20,6 +21,10 @@ export function NavMain({
     icon?: React.ReactNode
   }[]
 }) {
+  const router = useRouter();
+  const path = usePathname().split('/').filter(Boolean);
+  const pathname = path?.[path.length - 1];
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -44,8 +49,8 @@ export function NavMain({
         </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title}>
+            <SidebarMenuItem key={item.title} onClick={() => router.push(`/dashboard/${item.url}`)}>
+              <SidebarMenuButton isActive={pathname.toLocaleLowerCase() === item.title.toLocaleLowerCase() ? true : false} tooltip={item.title}>
                 {item.icon}
                 <span>{item.title}</span>
               </SidebarMenuButton>

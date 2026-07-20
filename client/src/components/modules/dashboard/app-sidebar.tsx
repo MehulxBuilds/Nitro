@@ -2,9 +2,9 @@
 
 import * as React from "react"
 
-import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
-import { NavUser } from "@/components/nav-user"
+import { NavMain } from "@/components/modules/dashboard/nav-main"
+import { NavSecondary } from "@/components/modules/dashboard/nav-secondary"
+import { NavUser } from "@/components/modules/dashboard/nav-user"
 import {
   Sidebar,
   SidebarContent,

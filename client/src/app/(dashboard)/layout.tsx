@@ -1,7 +1,7 @@
 import { requireOnboarded } from '@/utils/auth';
 
-import { AppSidebar } from "@/components/app-sidebar"
-import { SiteHeader } from "@/components/site-header"
+import { AppSidebar } from "@/components/modules/dashboard/app-sidebar"
+import { SiteHeader } from "@/components/modules/dashboard/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 
 const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {

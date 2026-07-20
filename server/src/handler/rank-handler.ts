@@ -101,12 +101,67 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
   .get('/list', async ({ userId, status }) => {
     try {
       const keywords = await client.keywordTracking.findMany({
-        where: { userId: userId as string }
+        where: { userId: userId as string },
+        select: {
+          keyword: true,
+          url: true,
+          domain: true,
+          currentPosition: true,
+          currentPage: true,
+          bestPosition: true,
+          positionChange: true,
+          active: true,
+          lastChecked: true,
+          status: true,
+          competitors: {
+            select: {
+              position: true,
+              url: true,
+              domain: true,
+              title: true,
+              snippet: true
+            }
+          }
+        }
       });
-      return status(200, { success: true, keywords });
+      return status(200, { success: true, keywords, message: "Fetch Success" });
     } catch (error) {
       console.error("Get keywords error:", error);
       return status(400, { success: false, message: "Server error" });
+    }
+  }, {
+    response: {
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String(),
+        keywords: t.Array(
+          t.Object({
+            keyword: t.String(),
+            url: t.String(),
+            domain: t.String(),
+            currentPosition: t.Nullable(t.Number()),
+            currentPage: t.Nullable(t.Number()),
+            bestPosition: t.Nullable(t.Number()),
+            positionChange: t.Nullable(t.Number()),
+            active: t.Boolean(),
+            lastChecked: t.Nullable(t.Date()),
+            status: t.String(), // or t.Union([...]) if it's an enum
+            competitors: t.Array(
+              t.Object({
+                position: t.Number(),
+                url: t.String(),
+                domain: t.String(),
+                title: t.String(),
+                snippet: t.String(),
+              })
+            ),
+          })
+        )
+      }),
+      400: t.Object({
+        success: t.Literal(false),
+        message: t.String()
+      })
     }
   })
   .get('/:id', async ({ userId, status, params }) => {

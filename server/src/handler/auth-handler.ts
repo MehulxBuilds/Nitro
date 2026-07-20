@@ -11,42 +11,95 @@ export const authHandler = new Elysia({ prefix: "/auth" })
       exp: "30d"
     })
   )
-  .post("/login", async ({ body, jwt, status }) => {
-    try {
-      const { email, password } = body;
+  .post(
+    "/login",
+    async ({ body, jwt, status }) => {
+      try {
+        const { email, password } = body;
 
-      if (!email || !password)
-        return { success: false, message: "All fields are required" };
+        const user = await client.user.findUnique({
+          where: { email },
+        });
 
-      // Find user
-      const user = await client.user.findFirst({ where: { email } });
-      if (!user) return status(404, { success: false, message: "Invalid credentials" });
+        if (!user) {
+          return status(401, {
+            success: false,
+            message: "Invalid credentials",
+          });
+        }
 
-      // Check password
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
-        return { success: false, message: "Invalid credentials" };
+        const passwordMatches = await bcrypt.compare(password, user.password);
+
+        if (!passwordMatches) {
+          return status(401, {
+            success: false,
+            message: "Invalid credentials",
+          });
+        }
+
+        const token = await jwt.sign({ id: user.id });
+
+        return status(200, {
+          success: true,
+          message: "Login successful",
+          token,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            plan: user.plan,
+            analysisCount: user.analysisCount,
+            lastAnalysisDate: user.lastAnalysisDate,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+          },
+        });
+      } catch (error) {
+        console.error("Login error:", error);
+        return status(500, {
+          success: false,
+          message: "Server error",
+        });
       }
-
-      const token = await jwt.sign({ id: user.id });
-
-      return status(200, { success: true, token, user });
-    } catch (error) {
-      console.error("Register error:", error);
-      return status(500, { success: false, message: "Server error" });
-    }
-  }, {
-    body: t.Object({
-      email: t.String(),
-      password: t.String()
-    })
-  })
+    },
+    {
+      body: t.Object({
+        email: t.String({ format: "email", minLength: 1 }),
+        password: t.String({ minLength: 1 }),
+      }),
+      response: {
+        200: t.Object({
+          success: t.Literal(true),
+          message: t.String(),
+          token: t.String(),
+          user: t.Object({
+            id: t.String(),
+            name: t.String(),
+            email: t.String(),
+            plan: t.String(),
+            analysisCount: t.Number(),
+            lastAnalysisDate: t.Nullable(t.Date()),
+            createdAt: t.Date(),
+            updatedAt: t.Date(),
+          }),
+        }),
+        401: t.Object({
+          success: t.Literal(false),
+          message: t.String(),
+        }),
+        500: t.Object({
+          success: t.Literal(false),
+          message: t.String(),
+        }),
+      },
+    },
+  )
   .post("/register", async ({ body, jwt, status }) => {
     try {
       const { name, email, password } = body;
 
       if (!name || !email || !password)
-        return status(400, {
+        return status(401, {
           success: false,
           message: "All fields are required"
         });
@@ -57,7 +110,7 @@ export const authHandler = new Elysia({ prefix: "/auth" })
           email
         }
       });
-      if (existingUser) return status(400, { success: false, message: "User already exists" });
+      if (existingUser) return status(401, { success: false, message: "User already exists" });
 
       // Hash password
       const hashedPassword = await bcrypt.hash(password, await bcrypt.genSalt(10));
@@ -73,7 +126,7 @@ export const authHandler = new Elysia({ prefix: "/auth" })
 
       const token = await jwt.sign({ id: user.id });
 
-      return status(201, { success: true, token, user });
+      return status(200, { success: true, token, user, message: "Register Success" });
     } catch (error) {
       console.error("Register error:", error);
       return status(500, { success: false, message: "Server error" });
@@ -83,7 +136,32 @@ export const authHandler = new Elysia({ prefix: "/auth" })
       name: t.String(),
       email: t.String(),
       password: t.String()
-    })
+    }),
+    response: {
+      200: t.Object({
+        success: t.Literal(true),
+        message: t.String(),
+        token: t.String(),
+        user: t.Object({
+          id: t.String(),
+          name: t.String(),
+          email: t.String(),
+          plan: t.String(),
+          analysisCount: t.Number(),
+          lastAnalysisDate: t.Nullable(t.Date()),
+          createdAt: t.Date(),
+          updatedAt: t.Date(),
+        }),
+      }),
+      401: t.Object({
+        success: t.Literal(false),
+        message: t.String(),
+      }),
+      500: t.Object({
+        success: t.Literal(false),
+        message: t.String(),
+      }),
+    },
   })
   .resolve(async ({ headers, jwt, status }) => {
     const authHeader = headers.authorization;
@@ -109,26 +187,66 @@ export const authHandler = new Elysia({ prefix: "/auth" })
       userId: payload.id,
     };
   })
-  .get("/me", async ({ userId, status }) => {
-    try {
-      const user = await client.user.findUnique({
-        where: {
-          id: userId as string
-        },
-        select: {
-          name: true,
-          email: true,
-          createdAt: true,
+  .get(
+    "/me",
+    async ({ userId, status, jwt }) => {
+      try {
+        const user = await client.user.findUnique({
+          where: { id: userId as string },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            plan: true,
+            analysisCount: true,
+            lastAnalysisDate: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        });
+
+        if (!user) {
+          return status(404, { success: false, message: "User not found" });
         }
-      })
 
-      if (!user) {
-        return status(200, { success: false, message: "User not found" });
+        const token = await jwt.sign({ id: user.id });
+
+        return status(200, {
+          success: true,
+          token: token,
+          message: "Fetch successful",
+          user,
+        });
+      } catch (error) {
+        console.error("Get user error:", error);
+        return status(500, { success: false, message: "Server error" });
       }
-
-      return status(200, { success: true, user });
-    } catch (error) {
-      console.error("Get user error:", error);
-      return status(500, { success: false, message: "Server error" });
-    }
-  });
+    },
+    {
+      response: {
+        200: t.Object({
+          success: t.Literal(true),
+          message: t.String(),
+          token: t.String(),
+          user: t.Object({
+            id: t.String(),
+            name: t.String(),
+            email: t.String(),
+            plan: t.String(),
+            analysisCount: t.Number(),
+            lastAnalysisDate: t.Nullable(t.Date()),
+            createdAt: t.Date(),
+            updatedAt: t.Date(),
+          }),
+        }),
+        404: t.Object({
+          success: t.Literal(false),
+          message: t.String(),
+        }),
+        500: t.Object({
+          success: t.Literal(false),
+          message: t.String(),
+        }),
+      },
+    },
+  )

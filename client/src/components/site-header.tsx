@@ -3,8 +3,6 @@ import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { CreditCardIcon, Notification03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { WalletModal } from "./modules/transaction/wallet-modal"
-import { NotificationModal } from "./modules/transaction/notification"
 
 export function SiteHeader() {
   return (
@@ -18,18 +16,6 @@ export function SiteHeader() {
         <h1 className="text-base font-medium">Documents</h1>
       </div>
 
-      <div className="flex gap-1 px-4 lg:gap-1.5 lg:px-6">
-        <WalletModal>
-          <HugeiconsIcon icon={CreditCardIcon} strokeWidth={2} size={15} />
-        </WalletModal>
-        <Separator
-          orientation="vertical"
-          className="mx-2 data-[orientation=vertical]:h-4"
-        />
-        <NotificationModal>
-          <HugeiconsIcon icon={Notification03Icon} strokeWidth={2} size={15} />
-        </NotificationModal>
-      </div>
     </header>
   )
 }

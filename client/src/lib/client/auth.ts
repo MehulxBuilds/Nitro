@@ -1,28 +1,48 @@
-import type {
-    AuthResponse,
-    LoginPayload,
-    RegisterPayload,
-    ProfileResponse,
-    BaseResponse,
-    CheckUsernameResponse,
-} from '@/types/auth';
+import { LoginPayload, RegisterPayload } from "@/types/auth";
+import { api } from "../api";
 
-import authAxios from '../axios';
+export const loginApi = async (payload: LoginPayload) => {
+    const { data, error } = await api.v1.auth.login.post({
+        email: payload.email,
+        password: payload.password
+    });
 
-export const loginApi = (payload: LoginPayload) =>
-    authAxios.post<AuthResponse>('/auth/login', payload).then((r) => r.data);
+    if (error) {
+        throw new Error(error.value.message);
+    }
 
-export const registerApi = (payload: RegisterPayload) =>
-    authAxios.post<AuthResponse>('/auth/register', payload).then((r) => r.data);
+    return data;
+}
 
-export const logoutApi = () =>
-    authAxios.post<BaseResponse>('/auth/logout').then((r) => r.data);
+export const registerApi = async (payload: RegisterPayload) => {
+    const { data, error } = await api.v1.auth.register.post({
+        name: payload.name,
+        email: payload.email,
+        password: payload.password
+    });
 
-export const getProfileApi = () =>
-    authAxios.get<ProfileResponse>('/auth/me').then((r) => r.data);
+    if (error) {
+        throw new Error(error.value.message);
+    }
 
-export const getProfileUpdateApi = () =>
-    authAxios.put<ProfileResponse>('/auth/profile').then((r) => r.data);
+    return data;
+}
 
-export const checkUsernameApi = (username: string) =>
-    authAxios.post<CheckUsernameResponse>('/user/username/check', { username }).then((r) => r.data);
+export const getUserApi = async (token: string) => {
+
+    if (!token) {
+        throw new Error("Not authenticated");
+    }
+
+    const { data, error } = await api.v1.auth.me.get({
+        headers: {
+            authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (error) {
+        throw new Error(error.value.message);
+    }
+
+    return data;
+}

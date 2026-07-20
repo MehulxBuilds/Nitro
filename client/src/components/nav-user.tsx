@@ -23,9 +23,6 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react"
 import { MoreVerticalCircle01Icon, UserCircle02Icon, CreditCardIcon, Notification03Icon, Logout01Icon } from "@hugeicons/core-free-icons"
 import { User } from "@/types/auth"
-import { useLogout } from "@/hooks/use-auth"
-import { WalletModal } from "./modules/transaction/wallet-modal"
-import { NotificationModal } from "./modules/transaction/notification"
 
 export function NavUser({
   user,
@@ -33,15 +30,15 @@ export function NavUser({
   user: User
 }) {
   const { isMobile } = useSidebar();
-  const logout = useLogout();
+  // const logout = useLogout();
 
   const handleLogout = async () => {
-    await logout.mutateAsync()
+    // await logout.mutateAsync()
   };
 
   return (
     <SidebarMenu>
-      <SidebarMenuItem>
+      {/* <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
@@ -107,7 +104,7 @@ export function NavUser({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </SidebarMenuItem>
+      </SidebarMenuItem> */}
     </SidebarMenu>
   )
 }

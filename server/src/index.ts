@@ -4,16 +4,19 @@ import { authHandler } from './handler/auth-handler';
 import { rankHandler } from './handler/rank-handler';
 import { analysisHandler } from './handler/analysis-handler';
 
-const app = new Elysia({ prefix: "/api/v1" });
 const port = process.env.PORT!;
 
-app.use(cors());
+const app = new Elysia({ prefix: "/v1" })
+    .use(cors({
+        origin: ['http://localhost:3000'],
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    }))
+    .use(authHandler)
+    .use(rankHandler)
+    .use(analysisHandler)
 
-app.use(authHandler);
-app.use(rankHandler);
-app.use(analysisHandler);
-
-app.get('/', () => "Hello World!");
+export type App = typeof app;
 
 app.listen({ port: port }, () => {
     console.log(`Elysia Server Running At http://localhost:${port}`);

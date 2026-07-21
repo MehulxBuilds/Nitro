@@ -1,9 +1,17 @@
-import React from 'react'
+import RankDetailsPage from "@/components/modules/tracking/rank-detail-page";
 
-const SpecificRank = () => {
-  return (
-    <div>SpecificRank</div>
-  )
+interface SpecificRankProps {
+  params: Promise<{
+    rankId: string;
+  }>
 }
+
+
+const SpecificRank = async ({ params }: SpecificRankProps) => {
+  const { rankId } = await params;
+  return (
+    <RankDetailsPage id={rankId} />
+  )
+};
 
 export default SpecificRank;

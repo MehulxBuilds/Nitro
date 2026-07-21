@@ -1,9 +1,17 @@
-import React from 'react'
+import ReportPage from "@/components/modules/tracking/report-page";
 
-const SpecificReport = () => {
+interface HostEventProps {
+    params: Promise<{
+        reportId: string;
+    }>
+}
+
+const SpecificReport = async({ params }: HostEventProps) => {
+  const { reportId } = await params;
+
   return (
-    <div>SpecificReport</div>
-  )
+    <ReportPage id={reportId} />
+  );
 }
 
 export default SpecificReport;

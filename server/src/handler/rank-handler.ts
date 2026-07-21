@@ -144,6 +144,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
       const keywords = await client.keywordTracking.findMany({
         where: { userId: userId as string },
         select: {
+          id: true,
           keyword: true,
           url: true,
           domain: true,
@@ -154,6 +155,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
           active: true,
           lastChecked: true,
           status: true,
+          createdAt: true,
           competitors: {
             select: {
               position: true,
@@ -177,6 +179,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         message: t.String(),
         keywords: t.Array(
           t.Object({
+            id: t.String(),
             keyword: t.String(),
             url: t.String(),
             domain: t.String(),
@@ -186,6 +189,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
             positionChange: t.Nullable(t.Number()),
             active: t.Boolean(),
             lastChecked: t.Nullable(t.Date()),
+            createdAt: t.Date(),
             status: t.Union([
               t.Literal("PENDING"),
               t.Literal("CHECKING"),
@@ -218,7 +222,8 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
           createdAt: "desc"
         },
         include: {
-          rankHistory: false
+          rankHistory: true,
+          competitors: true,
         }
       });
       if (!tracking) return status(404, { success: false, message: "Keyword tracking not found" });
@@ -268,6 +273,15 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
             t.Literal("COMPLETED"),
             t.Literal("FAILED"),
           ]),
+          rankHistory: t.Array(t.Object({
+            id: t.String(), keywordTrackingId: t.String(), date: t.Date(),
+            position: t.Nullable(t.Number()), page: t.Nullable(t.Number()),
+            title: t.String(), snippet: t.String(),
+          })),
+          competitors: t.Array(t.Object({
+            id: t.String(), keywordTrackingId: t.String(), position: t.Number(),
+            url: t.String(), domain: t.String(), title: t.String(), snippet: t.String(),
+          })),
         })
       })
     }

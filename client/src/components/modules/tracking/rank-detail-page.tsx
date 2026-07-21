@@ -190,6 +190,12 @@ const RankDetailsPage = ({ id }: { id: string }) => {
     };
 
     useEffect(() => {
+        return () => {
+            if (pollingRef.current) clearInterval(pollingRef.current);
+        };
+    }, []);
+
+    useEffect(() => {
         if (tracking && tracking.rankHistory.length > 0 && chartRef.current) {
             drawChart();
         }

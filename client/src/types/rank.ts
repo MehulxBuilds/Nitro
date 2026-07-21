@@ -14,3 +14,7 @@ export interface DeleteRankPayload {
 export interface ToggleRankPayload {
     id: string
 }
+
+export interface GetKeywordRankPayload {
+    id: string
+}

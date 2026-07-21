@@ -23,6 +23,33 @@ const analysisSummarySchema = t.Object({
     updatedAt: t.Date(),
 });
 
+const analysisDetailSchema = t.Object({
+    id: t.String(), userId: t.String(), url: t.String(),
+    overallScore: t.Number(), seoScore: t.Number(), performanceScore: t.Number(),
+    accessibilityScore: t.Number(), bestPracticesScore: t.Number(),
+    title: t.String(), description: t.String(), canonical: t.String(), robots: t.String(),
+    ogTitle: t.String(), ogDescription: t.String(), ogImage: t.String(),
+    twitterCard: t.String(), viewport: t.String(), charset: t.String(),
+    h1: t.Number(), h2: t.Number(), h3: t.Number(), h4: t.Number(), h5: t.Number(), h6: t.Number(),
+    internalLinks: t.Number(), externalLinks: t.Number(), brokenLinks: t.Number(), totalLinks: t.Number(),
+    totalImages: t.Number(), missingAlt: t.Number(), withAlt: t.Number(),
+    loadTime: t.Number(), pageSize: t.Number(), wordCount: t.Number(),
+    status: t.Union([
+        t.Literal("PENDING"), t.Literal("PROCESSING"), t.Literal("COMPLETED"), t.Literal("FAILED"),
+    ]),
+    h1Texts: t.Array(t.Object({
+        id: t.String(), analysisId: t.String(), text: t.String(),
+    })),
+    keywords: t.Array(t.Object({
+        id: t.String(), analysisId: t.String(), word: t.String(), count: t.Number(), density: t.Number(),
+    })),
+    issues: t.Array(t.Object({
+        id: t.String(), analysisId: t.String(),
+        severity: t.Union([t.Literal("CRITICAL"), t.Literal("WARNING"), t.Literal("INFO")]),
+        category: t.String(), message: t.String(), recommendation: t.String(),
+    })),
+    createdAt: t.Date(), updatedAt: t.Date(),
+});
 async function processAnalysis(analysisId: string, userId: string, url: string) {
     try {
         const scrapeResult = await scrapeUrl(url);
@@ -243,7 +270,7 @@ export const analysisHandler = new Elysia({ prefix: "/analysis" })
                 200: t.Object({
                     success: t.Literal(true),
                     message: t.String(),
-                    analysis: t.Any(),
+                    analysis: analysisDetailSchema,
                 }),
                 404: t.Object({ success: t.Literal(false), message: t.String() }),
                 500: t.Object({ success: t.Literal(false), message: t.String() }),

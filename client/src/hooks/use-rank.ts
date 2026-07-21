@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { addKeywordApi, deleteRank, rankListApi, refreshRank, toggleRank } from '@/lib/client/rank';
-import { RefreshRankPayload, ToggleRankPayload } from '@/types/rank';
+import { addKeywordApi, deleteRank, getKeywordRankApi, rankListApi, refreshRank, toggleRank } from '@/lib/client/rank';
+import { GetKeywordRankPayload, RefreshRankPayload, ToggleRankPayload } from '@/types/rank';
 
 export const useAddKeyword = () => {
     const queryClient = useQueryClient();
@@ -33,11 +33,18 @@ export const useDeleteKeyword = () => {
     })
 };
 
-export const useRefreshRank = (payload: RefreshRankPayload) => {
-    return useQuery({
-        queryKey: ['rank'],
-        queryFn: async () => await refreshRank({ id: payload.id }),
-    })
+export const useRefreshRank = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: refreshRank,
+        onSuccess: (data) => {
+            toast.success(data?.message);
+            queryClient.invalidateQueries({ queryKey: ['rank'] });
+        },
+        onError: (error) => {
+            toast.error(error.message ?? 'Toggle failed');
+        },
+    });
 };
 
 export const useRankList = () => {
@@ -47,10 +54,17 @@ export const useRankList = () => {
     })
 };
 
+export const useGetKeywordRank = (payload: GetKeywordRankPayload) => {
+    return useQuery({
+        queryKey: ['rank', payload.id],
+        queryFn: async () => getKeywordRankApi({ id: payload.id })
+    });
+};
+
 export const useToggleRank = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async(payload: ToggleRankPayload) => await toggleRank({ id: payload.id  }),
+        mutationFn: async (payload: ToggleRankPayload) => await toggleRank({ id: payload.id }),
         onSuccess: (data) => {
             toast.success(data?.message);
             queryClient.invalidateQueries({ queryKey: ['rank'] });

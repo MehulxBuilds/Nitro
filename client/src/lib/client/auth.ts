@@ -1,5 +1,5 @@
 import { LoginPayload, RegisterPayload } from "@/types/auth";
-import { api } from "../api";
+import { api } from "../auth";
 
 export const loginApi = async (payload: LoginPayload) => {
     const { data, error } = await api.v1.auth.login.post({

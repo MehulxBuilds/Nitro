@@ -18,3 +18,25 @@ export interface ToggleRankPayload {
 export interface GetKeywordRankPayload {
     id: string
 }
+
+export interface RankKeyword {
+    id: string;
+    keyword: string;
+    url: string;
+    domain: string;
+    currentPosition: number | null;
+    currentPage: number | null;
+    bestPosition: number | null;
+    positionChange: number | null;
+    active: boolean;
+    lastChecked: Date | string | null;
+    createdAt: Date | string;
+    status: "PENDING" | "CHECKING" | "COMPLETED" | "FAILED";
+    competitors: Array<{
+        position: number;
+        url: string;
+        domain: string;
+        title: string;
+        snippet: string;
+    }>;
+}

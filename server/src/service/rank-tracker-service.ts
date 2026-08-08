@@ -20,6 +20,7 @@ export async function rankTracker({keyword, targetDomain}: {keyword: string, tar
         const context = browser.contexts()[0];
         const page = context.pages()[0] ?? await context.newPage();
         page.setDefaultNavigationTimeout(45000);
+        await page.addInitScript('globalThis.__name = (target) => target;');
 
         // 2. Initial Google Visit & Consent Handling
         await page.goto("https://www.google.com", { waitUntil: "networkidle" });

@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun run --watch src/index.ts",
-    "start": "bun run --watch src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
     "build": "tsc -b",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
@@ -27,6 +27,7 @@
     "@browserbasehq/sdk": "^2.16.0",
     "@elysia/cors": "^1.4.2",
     "@elysia/jwt": "^1.4.2",
+    "@elysia/node": "^1.4.6",
     "@google/genai": "^2.12.0",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",

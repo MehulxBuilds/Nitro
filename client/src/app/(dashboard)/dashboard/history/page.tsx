@@ -8,7 +8,7 @@ import { useState } from "react";
 
 const History = () => {
   const [page, setPage] = useState(1);
-  const [limit, seLimit] = useState(12);
+  const [limit] = useState(12);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -20,7 +20,7 @@ const History = () => {
   });
   const deleteAnalysis = useDeleteAnalyse();
 
-  const [totalPages, setTotalPages] = useState(analyses?.pagination.page || 1);
+  const totalPages = analyses?.pagination?.pages ?? 1;
 
   const handleDelete = async (id: string) => {
     setDeleting(id);
@@ -41,17 +41,17 @@ const History = () => {
     return "score-poor";
   };
 
-  let processedData = analyses?.analyses;
+  let processedData = analyses?.analyses ? [...analyses.analyses] : [];
 
   if (searchQuery) {
-    processedData = processedData?.filter((a) => a.url.toLowerCase().includes(searchQuery.toLowerCase()));
+    processedData = processedData.filter((a) => a.url.toLowerCase().includes(searchQuery.toLowerCase()));
   }
 
   if (statusFilter !== "all") {
-    processedData = processedData?.filter((a) => a.status === statusFilter);
+    processedData = processedData.filter((a) => a.status === statusFilter);
   }
 
-  processedData?.sort((a, b) => {
+  processedData.sort((a, b) => {
     if (sortBy === "newest") {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     } else if (sortBy === "oldest") {
@@ -66,24 +66,24 @@ const History = () => {
 
 
   return (
-    <div className="min-h-screen pt-16 md:pt-24 bg-background">
+    <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-medium text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-700 tracking-tight">
               Analysis <span className="gradient-text">History</span>
             </h1>
             <p className="text-muted-foreground text-sm mt-1">View and manage all your past SEO analyses.</p>
           </div>
-          <Link href="/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity self-start" style={{ color: "var(--background)" }}>
+          <Link href="/dashboard/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity self-start" style={{ color: "var(--background)" }}>
             New Analysis
           </Link>
         </div>
 
         {/* Filters Row */}
         <div className="mb-6 flex flex-col md:flex-row gap-3" style={{ animationDelay: "100ms" }}>
-          <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-1">
+          <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-1 bg-neutral-100">
             <Search size={18} className="text-muted-foreground" />
             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by URL..." className="bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none flex-1" id="history-search-input" />
           </div>
@@ -95,13 +95,13 @@ const History = () => {
                 <option value="all" className="bg-background">
                   All Status
                 </option>
-                <option value="completed" className="bg-background">
+                <option value="COMPLETED" className="bg-background">
                   Completed
                 </option>
-                <option value="processing" className="bg-background">
+                <option value="PROCESSING" className="bg-background">
                   Processing
                 </option>
-                <option value="failed" className="bg-background">
+                <option value="FAILED" className="bg-background">
                   Failed
                 </option>
               </select>
@@ -158,7 +158,7 @@ const History = () => {
 
                 {/* URL + Meta */}
                 <div className="flex-1 min-w-0">
-                  <Link href={`/report/${a.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block">
+                  <Link href={`/dashboard/report/${a.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block">
                     {(() => {
                       try {
                         return new URL(a.url).hostname;
@@ -196,7 +196,7 @@ const History = () => {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <Link href={`/report/${a.id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="View Report">
+                  <Link href={`/dashboard/report/${a.id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="View Report">
                     <ExternalLink size={16} />
                   </Link>
                   <button onClick={() => handleDelete(a.id)} disabled={deleting === a.id} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Delete">

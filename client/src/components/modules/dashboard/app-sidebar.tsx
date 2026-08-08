@@ -29,8 +29,8 @@ const data = {
       ),
     },
     {
-      title: "Analyse",
-      url: "/analyse",
+      title: "Analyze",
+      url: "/analyze",
       icon: (
         <HugeiconsIcon icon={ChartHistogramIcon} strokeWidth={2} />
       ),

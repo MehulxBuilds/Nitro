@@ -19,7 +19,20 @@ interface KeywordTrackingType {
     updatedAt: Date;
 }
 
-export async function keywordTracking(tracking: KeywordTrackingType): Promise<RankTrackerResult> {
+const activeChecks = new Map<string, Promise<RankTrackerResult>>();
+
+export function keywordTracking(tracking: KeywordTrackingType): Promise<RankTrackerResult> {
+    const activeCheck = activeChecks.get(tracking.id);
+    if (activeCheck) return activeCheck;
+
+    const check = runKeywordTracking(tracking).finally(() => {
+        activeChecks.delete(tracking.id);
+    });
+    activeChecks.set(tracking.id, check);
+    return check;
+}
+
+async function runKeywordTracking(tracking: KeywordTrackingType): Promise<RankTrackerResult> {
     try {
         let result: RankTrackerResult = { success: false, error: new Error("Rank check did not run") };
 

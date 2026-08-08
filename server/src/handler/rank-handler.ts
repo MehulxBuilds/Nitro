@@ -83,6 +83,10 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
           }
         });
 
+        // Start the initial check after the record exists. The worker owns
+        // transitioning CHECKING to either COMPLETED or FAILED.
+        void keywordTracking(tracking);
+
         return status(200, {
           success: true,
           message: "Keyword tracking started",
@@ -332,7 +336,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
       });
       if (!tracking) return status(404, { success: false, message: "Keyword tracking not found" });
 
-      const update = client.keywordTracking.update({
+      const updatedTracking = await client.keywordTracking.update({
         where: {
           id: params.id, userId: userId as string
         },
@@ -341,7 +345,7 @@ export const rankHandler = new Elysia({ prefix: "/rank" })
         }
       })
 
-      return status(200, { success: true, tracking, message: "Toggle Success" });
+      return status(200, { success: true, tracking: updatedTracking, message: "Tracking updated" });
     } catch (error) {
       console.error("Toggle tracking error:", error);
       return status(500, { success: false, message: "Server error" });

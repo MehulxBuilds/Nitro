@@ -17,8 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nox - Book Call's Without Getting Ghosted",
-  description: "Get Paid For Getting Ghosted",
+  title: "Nitro - Analyse the shit",
 };
 
 export default function RootLayout({

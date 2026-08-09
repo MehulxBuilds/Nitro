@@ -1,3 +1,27 @@
+import express, { Request, Response } from "express";
+import dotenv from "dotenv";
+dotenv.config({ path: "./.env" });
+
+const app = express();
+
+const port = process.env.PORT;
+
+app.use(express.json());
+
+app.get('/', (req: Request, res: Response) => {
+    res.status(200).send("This is Nitro Cron Server");
+})
+
+app.get('/health', (req: Request, res: Response) => {
+    res.status(200).json({
+        server: "Nitro Cron Server",
+        date: Date(),
+        status: "ok"
+    });
+});
+
+// ------------------  CRON JOBS ------------------
+
 // import cron from "node-cron";
 // import KeywordTracking from "../models/keywordTracking.js";
 // import { keywordTracking } from "../services/keywordTrackingSevice.js";
@@ -21,3 +45,8 @@
 //     });
 //     console.log("Rank tracking cron job scheduled");
 // }
+
+
+app.listen(port, () => {
+    console.log(`Cron Server Running at localhost:${port}`)
+});

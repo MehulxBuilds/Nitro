@@ -14,6 +14,11 @@ export async function scrapeUrl(url: string) {
         const page = defaultContext.pages()[0];
         page.setDefaultNavigationTimeout(30000);
 
+        // tsx/esbuild annotates nested functions with this helper. Playwright
+        // serializes evaluate callbacks into the page, where it is otherwise
+        // undefined.
+        await page.addInitScript('globalThis.__name = (target) => target;');
+
         const startTime = Date.now();
         let response;
         try {

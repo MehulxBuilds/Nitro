@@ -94,12 +94,12 @@ const Analyse = () => {
   };
 
   return (
-    <div className="min-h-screen pt-16 md:pt-24 bg-background">
+    <div className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 py-12">
         {!analyzing ? (
           <div>
             <div className="text-center mb-10 mt-24">
-              <h1 className="text-3xl sm:text-4xl font-medium text-foreground mb-3">
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-1px] text-neutral-700 mb-3">
                 Analyze <span className="gradient-text">Any Website</span>
               </h1>
               <p className="text-muted-foreground">Enter a URL to get a comprehensive AI-powered SEO audit report.</p>
@@ -126,7 +126,7 @@ const Analyse = () => {
                     autoFocus
                   />
                 </div>
-                <button type="submit" className="bg-primary px-6 py-3 rounded-full flex items-center gap-2 text-primary-foreground text-sm hover:opacity-90 transition-opacity shrink-0" id="analyze-submit-btn" style={{ color: "var(--background)" }}>
+                <button type="submit" className="bg-neutral-800 px-6 py-3 rounded-full flex items-center gap-2 text-primary-foreground text-sm hover:opacity-90 transition-opacity shrink-0" id="analyze-submit-btn" style={{ color: "var(--background)" }}>
                   Analyze <ArrowRightIcon className="text-background size-4 shrink-0" />
                 </button>
               </div>

@@ -65,7 +65,7 @@ const ReportPage = ({ id }: { id: string }) => {
                     <AlertCircle size={48} className="mx-auto text-danger mb-4" />
                     <h2 className="text-xl font-bold text-foreground mb-2">Analysis Failed</h2>
                     <p className="text-muted-foreground text-sm mb-6">The AI model might be down. Please try again later.</p>
-                    <Link href="/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground inline-block" style={{ color: "var(--background)" }}>
+                    <Link href="/dashboard/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground inline-block" style={{ color: "var(--background)" }}>
                         Try Again
                     </Link>
                 </div>
@@ -78,7 +78,7 @@ const ReportPage = ({ id }: { id: string }) => {
     const infoCount = analysis.issues.filter((i) => i.severity === "INFO").length;
 
     return (
-        <div className="min-h-screen pt-16 md:pt-24 bg-background">
+        <div className="min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
             {/* Back + Header */}
             <div className="mb-8">

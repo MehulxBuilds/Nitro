@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { addKeywordApi, deleteRank, getKeywordRankApi, rankListApi, refreshRank, toggleRank } from '@/lib/client/rank';
-import { GetKeywordRankPayload, RefreshRankPayload, ToggleRankPayload } from '@/types/rank';
+import { GetKeywordRankPayload, ToggleRankPayload } from '@/types/rank';
 
 export const useAddKeyword = () => {
     const queryClient = useQueryClient();
@@ -51,6 +51,10 @@ export const useRankList = () => {
     return useQuery({
         queryKey: ['rank'],
         queryFn: async () => await rankListApi(),
+        refetchInterval: (query) =>
+            query.state.data?.keywords.some((keyword) => keyword.status === 'CHECKING')
+                ? 3000
+                : false,
     })
 };
 
